@@ -98,10 +98,10 @@
 <body>
   <div class="shell">
     <header class="topbar">
-      <a class="brand" href="index.html#home" aria-label="Back to Atai Okonkon">
+      <a class="brand" href="welcome.html#home" aria-label="Back to Atai Okonkon">
         <span class="brand-mark" aria-hidden="true"><img class="brand-person-icon" src="assets/person-icon.png" alt=""></span><span>Atai Okonkon</span>
       </a>
-      <a class="button" href="index.html#achievements">Back to achievements <span aria-hidden="true">↗</span></a>
+      <a class="button" href="welcome.html#achievements">Back to achievements <span aria-hidden="true">↗</span></a>
     </header>
     <main>
       <section class="intro" aria-labelledby="gallery-title">
@@ -120,7 +120,7 @@
     <footer>
       <span>Made for your story, at your pace.</span>
       <a class="icon-attribution" href="https://icons8.com/icon/oUXSjwME6jKh/person" target="_blank" rel="noopener noreferrer">Person icon by Icons8</a>
-      <a href="index.html#home">Return to Atai Okonkon</a>
+      <a href="welcome.html#home">Return to Atai Okonkon</a>
     </footer>
   </div>
 
@@ -221,7 +221,7 @@
             imageItems.length ? "No images match that search" : "Your gallery is ready",
             imageItems.length ? "Try another search to find the image you're looking for." : "Attach image files to your achievements and they will appear here.",
             imageItems.length ? "" : "Add an achievement",
-            imageItems.length ? "" : "index.html#achievements"
+            imageItems.length ? "" : "welcome.html#achievements"
           );
           return;
         }
@@ -297,7 +297,7 @@
           message.textContent = error.message || "Your browser couldn't read the saved images. Return to your portfolio and try again.";
           const back = document.createElement("a");
           back.className = "button";
-          back.href = "index.html#achievements";
+          back.href = "welcome.html#achievements";
           back.textContent = "Return to achievements";
           panel.append(heading, message, back);
           gallery.replaceChildren(panel);
