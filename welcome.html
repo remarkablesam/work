@@ -6,7 +6,11 @@
   <meta name="description" content="A colorful home for your story, skills, milestones, certificates, projects, and proudest moments.">
   <meta name="theme-color" content="#f6f5f1">
   <link rel="icon" type="image/png" href="assets/favicon.png">
-  <title>Atai Okonkon — Achievement Portfolio</title>
+  <title>Atai Okokon · Achievement Portfolio</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-backend.js"></script>
+  <script src="./assets/canvas-confetti.min.js"></script>
   <script>
     if (new URLSearchParams(location.search).get("mode") === "admin") document.documentElement.classList.add("admin-mode");
   </script>
@@ -146,10 +150,20 @@
     .youtube-preview-play-icon::after { position: absolute; top: 50%; left: 50%; width: 0; height: 0; border-top: 7px solid transparent; border-bottom: 7px solid transparent; border-left: 11px solid #fff; content: ""; transform: translate(-35%, -50%); }
     .youtube-preview-play-label { padding: 4px 8px; border-radius: 6px; background: rgba(0,0,0,.65); font-size: 11px; font-weight: 700; }
     .youtube-preview iframe { display: block; width: 100%; height: 100%; border: 0; }
-    .card-bottom { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 12px; border-top: 1px solid #f0f0eb; }
-    .card-links { display: flex; flex: 1 1 0; flex-wrap: wrap; gap: 12px; min-width: 0; }
-    .card-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 3px; margin-left: auto; }
-    .attachment, .external-link { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; color: var(--green); font-size: 11px; font-weight: 700; text-decoration: none; }
+    .card-bottom { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px; margin-top: auto; padding-top: 12px; border-top: 1px solid #f0f0eb; }
+    .card-links { display: flex; grid-column: 1; grid-row: 1; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+    .card-actions { display: flex; grid-column: 2; grid-row: 1; align-items: center; gap: 3px; }
+    .clap-button { display: inline-flex; min-height: 30px; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; border: 0; border-radius: 12px; background: rgba(244,63,94,.12); color: #fb7185; font-size: 14px; font-weight: 700; transition: background .18s, transform .15s; }
+    .clap-button:hover { background: rgba(244,63,94,.22); }
+    .clap-button:active { transform: scale(.93); }
+    .clap-button[aria-pressed="true"] { background: rgba(244,63,94,.22); color: #a92c46; }
+    .clap-button:focus-visible, .clap-admin-add:focus-visible { outline: 3px solid #e9a768; outline-offset: 2px; }
+    .clap-icon { font-size: 16px; line-height: 1; }
+    .clap-button.pop .clap-icon { animation: clap-pop .22s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes clap-pop { 50% { transform: scale(1.3) rotate(-8deg); } }
+    .clap-admin-add { display: inline-grid; width: 30px; height: 30px; place-items: center; border: 1px solid rgba(244,63,94,.2); border-radius: 8px; background: transparent; color: #be435a; font-size: 18px; font-weight: 650; line-height: 1; }
+    .clap-admin-add:hover { background: rgba(244,63,94,.12); }
+    .attachment, .external-link { display: inline-flex; align-items: center; gap: 6px; width: auto; min-width: 0; max-width: 100%; overflow-wrap: anywhere; white-space: normal; color: var(--green); font-size: 11px; font-weight: 700; text-decoration: none; }
     .attachment:hover, .external-link:hover { text-decoration: underline; }
     .attachment svg, .external-link svg { flex: 0 0 15px; width: 15px; height: 15px; }
     .icon-button { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 7px; background: transparent; color: #818a83; }
@@ -172,6 +186,13 @@
       border: 0; border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 25px 90px rgba(12, 24, 17, .24);
     }
     dialog::backdrop { background: rgba(19, 30, 23, .48); backdrop-filter: blur(3px); }
+    .auth-dialog { width: min(420px, calc(100% - 36px)); padding: 28px; }
+    .auth-dialog form { display: grid; gap: 14px; }
+    .auth-dialog h2 { margin: 0; font: 500 30px Georgia, serif; }
+    .auth-dialog p { margin: 0; color: var(--muted); font-size: 13px; }
+    .auth-dialog label { display: grid; gap: 6px; color: var(--ink); font-size: 12px; font-weight: 700; }
+    .auth-dialog input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: #1f1b29; }
+    .auth-dialog .auth-error { color: #b42318; font-weight: 700; }
     .image-preview-dialog {
       width: min(1100px, calc(100% - 24px)); max-width: none; max-height: 92vh;
       padding: 14px; overflow: auto;
@@ -435,7 +456,7 @@
     [data-theme="dark"] .topbar { background: rgba(29,27,40,.9); border-color: #393346; }
     [data-theme="dark"] .summary-card, [data-theme="dark"] .achievement, [data-theme="dark"] .story-card,
     [data-theme="dark"] .skills-card, [data-theme="dark"] .search, [data-theme="dark"] dialog { background-color: var(--paper); color: var(--ink); }
-    [data-theme="dark"] .hero { border-color: #403b4f; background: var(--paper); box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+    [data-theme="dark"] .hero { border-color: #161525; background: #161525; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
     [data-theme="dark"] .hero .eyebrow { color: #c5b6ff; }
     [data-theme="dark"] .hero h1 { color: var(--ink); }
     [data-theme="dark"] .headline { color: #d3c2ff; }
@@ -481,6 +502,9 @@
     [data-theme="dark"] .meta-chip { background: #342e46; color: #d9ceff; }
     [data-theme="dark"] .skill-chip { border-color: #4a425d; background: #302c3e; color: #d6cbf7; }
     [data-theme="dark"] .card-bottom { border-color: #3d394b; }
+    [data-theme="dark"] .clap-button { background: rgba(244,63,94,.12); color: #fb7185; }
+    [data-theme="dark"] .clap-button:hover, [data-theme="dark"] .clap-button[aria-pressed="true"] { background: rgba(244,63,94,.22); color: #fb7185; }
+    [data-theme="dark"] .clap-admin-add { border-color: rgba(253,164,175,.3); color: #fda4af; }
     [data-theme="dark"] .icon-button:hover { background: #383343; color: #ffb6ad; }
     [data-theme="dark"] .icon-button.edit-button:hover { background: #39324f; color: #d8caff; }
     [data-theme="dark"] .empty { border-color: #514b61; background: rgba(43,40,56,.82); }
@@ -595,6 +619,11 @@
       *, *:before, *:after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
       .brand-person-icon { animation: none !important; }
     }
+    @media (max-width: 1100px) {
+      .card-bottom { grid-template-columns: 1fr; }
+      .card-links { grid-column: 1; grid-row: 1; width: 100%; }
+      .card-actions { grid-column: 1; grid-row: 2; flex-wrap: wrap; width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -602,7 +631,7 @@
     <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin panel navigation">
       <div class="admin-sidebar-brand">
         <span class="brand-mark" aria-hidden="true"><img class="brand-person-icon" src="assets/person-icon.png" alt=""></span>
-        <span>Atai Okonkon<small>ADMIN PANEL</small></span>
+        <span>Atai Okokon<small>ADMIN PANEL</small></span>
       </div>
       <nav aria-label="Admin sections">
         <a href="#admin-overview"><span aria-hidden="true">▦</span>Dashboard</a>
@@ -610,13 +639,13 @@
         <button class="admin-side-action admin-only" id="sidebar-edit-profile" type="button"><span aria-hidden="true">◉</span>Bio &amp; profile</button>
       </nav>
       <div class="admin-sidebar-bottom">
-        <p>Changes are stored in this browser.</p>
-        <a href="welcome.html">View public site ↗</a>
+        <p>Changes are saved to Supabase.</p>
+        <a href="index.html">View public site ↗</a>
       </div>
     </aside>
     <header class="topbar">
-      <a class="brand" href="index.html" aria-label="Atai Okonkon welcome page" style="color:inherit;text-decoration:none">
-        <span class="brand-mark" aria-hidden="true"><img class="brand-person-icon" src="assets/person-icon.png" alt=""></span><span>Atai Okonkon</span>
+      <a class="brand" href="index.html" aria-label="Atai Okokon welcome page" style="color:inherit;text-decoration:none">
+        <span class="brand-mark" aria-hidden="true"><img class="brand-person-icon" src="assets/person-icon.png" alt=""></span><span>Atai Okokon</span>
       </a>
       <nav class="site-nav" id="site-nav" aria-label="Main navigation">
         <a href="#home" class="active"><img class="nav-icon" src="assets/nav-home.png" alt="" aria-hidden="true">Home</a>
@@ -650,17 +679,17 @@
           <div class="admin-profile-avatar" id="admin-profile-initials" aria-hidden="true">AO</div>
           <div class="admin-profile-copy">
             <small>PUBLIC PROFILE</small>
-            <strong id="admin-profile-name">Atai Okonkon</strong>
+            <strong id="admin-profile-name">Atai Okokon</strong>
             <span id="admin-profile-headline">Curious mind. Meaningful work.</span>
           </div>
           <button class="button button-secondary admin-only" id="dashboard-edit-profile" type="button">Edit bio &amp; profile</button>
         </div>
-        <p class="admin-panel-note">This static website saves changes in this browser only. Private logins and shared updates for visitors require a server-side backend.</p>
+        <p class="admin-panel-note">Changes are saved to Supabase. Admin sign-in protects editing, and visitors see the shared portfolio updates.</p>
       </section>
       <section class="hero" id="home" aria-labelledby="profile-name">
         <div class="hero-copy">
           <p class="eyebrow">PERSONAL PORTFOLIO · ATAI OKONKON</p>
-          <h1 id="profile-name">Atai Okonkon</h1>
+          <h1 id="profile-name">Atai Okokon</h1>
           <p class="headline" id="profile-headline">Curious mind. Meaningful work.</p>
           <p class="bio" id="profile-bio">Add a few words about who you are, what you care about, and where you're headed. Your story is yours to shape.</p>
           <div class="profile-meta">
@@ -709,7 +738,7 @@
         </div>
         <div class="story-layout">
           <article class="story-card">
-            <h3 id="story-name">Hello, I'm Atai Okonkon.</h3>
+            <h3 id="story-name">Hello, I'm Atai Okokon.</h3>
             <p class="story-copy" id="profile-bio-about">My story is still being written. This is a space to share what matters to you, what you're learning, and what you hope to do next.</p>
             <div class="profile-meta" id="story-meta"></div>
           </article>
@@ -757,10 +786,10 @@
       <section class="contact-banner" id="contact" aria-labelledby="contact-heading">
         <div>
           <h2 id="contact-heading">Let's make something meaningful.</h2>
-          <p id="contact-copy">Add your email in your bio to invite people to get in touch.</p>
+          <p id="contact-copy">Email aokokon@gmail.com for questions, collaborations, or a kind word.</p>
         </div>
         <div class="contact-actions">
-          <a class="button" id="contact-link" href="mailto:hello@example.com">Add contact email <span aria-hidden="true">↗</span></a>
+          <a class="button" id="contact-link" href="mailto:aokokon@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:7px"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>Email Atai</a>
           <a class="button gallery-link" href="gallery.html">View gallery <span aria-hidden="true">↗</span></a>
         </div>
       </section>
@@ -771,21 +800,12 @@
       <a class="icon-attribution" href="https://icons8.com/icon/oUXSjwME6jKh/person" target="_blank" rel="noopener noreferrer">Person icon by Icons8</a>
       <span class="privacy">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
-        Your information stays in this browser.
+        Your information is stored in Supabase.
       </span>
-      <div class="social-links" role="group" aria-label="Social media links to be added">
-        <span class="social-placeholder" role="img" aria-label="Facebook link coming soon" title="Facebook link coming soon">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.4v3h2.7v8z"/></svg>
-        </span>
-        <span class="social-placeholder" role="img" aria-label="X link coming soon" title="X link coming soon">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-5-7.5L5.4 22H2.2l7.2-8.3L1.8 2h6.4l4.5 6.9L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg>
-        </span>
-        <span class="social-placeholder" role="img" aria-label="YouTube link coming soon" title="YouTube link coming soon">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 7.2a2.9 2.9 0 0 0-2-2C18.2 4.7 12 4.7 12 4.7s-6.2 0-8 .5a2.9 2.9 0 0 0-2 2A30 30 0 0 0 1.5 12 30 30 0 0 0 2 16.8a2.9 2.9 0 0 0 2 2c1.8.5 8 .5 8 .5s6.2 0 8-.5a2.9 2.9 0 0 0 2-2 30 30 0 0 0 .5-4.8 30 30 0 0 0-.5-4.8Z" fill="currentColor"/><path d="m10 15.5 5.2-3.5L10 8.5v7Z" fill="var(--paper)"/></svg>
-        </span>
-        <span class="social-placeholder" role="img" aria-label="WhatsApp link coming soon" title="WhatsApp link coming soon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 11.7a8.2 8.2 0 0 1-12.1 7.2L3 20l1.2-4.8a8.2 8.2 0 1 1 16-3.5Z"/><path d="M8.2 8.2c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.7 1.7c.1.3.1.5-.1.7l-.5.6c-.2.2-.2.4 0 .7.5.8 1.2 1.5 2 2 .3.2.5.2.7 0l.6-.7c.2-.2.4-.3.7-.1l1.6.8c.3.1.4.3.4.5v.5c0 .3-.2.6-.5.8-.5.3-1.2.5-2 .3-1-.2-2.3-.8-3.6-2-1.2-1.1-2-2.5-2.2-3.5-.2-.9.1-1.6.5-2.2Z"/></svg>
-        </span>
+      <div class="social-links" role="group" aria-label="Professional social links">
+        <a class="social-placeholder" href="https://www.linkedin.com/in/atai-okokon" target="_blank" rel="noopener noreferrer" aria-label="Atai Okokon on LinkedIn" title="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.2 8.2H1.7V22h3.5V8.2ZM3.45 2A2.05 2.05 0 1 0 3.45 6.1 2.05 2.05 0 0 0 3.45 2ZM22.3 14.1c0-4.2-2.25-6.15-5.25-6.15-2.42 0-3.5 1.33-4.1 2.26V8.2h-3.5V22h3.5v-6.83c0-1.8.34-3.55 2.58-3.55 2.2 0 2.23 2.06 2.23 3.66V22h3.5v-7.9h.04Z"/></svg>
+        </a>
       </div>
       <span class="footer-tools admin-only">
         <button class="button button-quiet" id="export-backup" type="button">Download backup</button>
@@ -814,7 +834,7 @@
       </div>
       <div class="field"><label for="achievement-issuer">Awarded by / organization</label><input id="achievement-issuer" name="issuer" maxlength="100" placeholder="School, company, community…"></div>
       <div class="field"><label for="achievement-description">Your story</label><textarea id="achievement-description" name="description" maxlength="600" placeholder="What did you do? Why does it matter to you?"></textarea></div>
-      <div class="field"><label for="achievement-file">Attach a photo, video, or file</label><input id="achievement-file" name="file" type="file"><p class="hint">Add a certificate, photo, video (such as MP4 or WebM), document, or another file. It stays on this device.</p></div>
+      <div class="field"><label for="achievement-file">Attach a photo, video, or file</label><input id="achievement-file" name="file" type="file"><p class="hint">Add a certificate, photo, video (such as MP4 or WebM), document, or another file. It is stored in Supabase.</p></div>
       <div class="field"><label for="achievement-link">Link or YouTube video (optional)</label><input id="achievement-link" name="link" type="url" maxlength="500" placeholder="https://www.youtube.com/watch?v=…"><p class="hint">Paste a public or unlisted YouTube link to embed its player here. Videos that block embedding will still have an Open on YouTube link.</p></div>
       <label class="check-field"><input type="checkbox" name="featured"> Show this in my highlights</label>
       <div class="dialog-actions">
@@ -853,6 +873,16 @@
     <img class="image-preview-full" id="image-preview-full" alt="">
     <p class="image-preview-caption" id="image-preview-caption"></p>
   </dialog>
+  <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-title">
+    <form id="auth-form" method="dialog">
+      <h2 id="auth-title">Admin sign in</h2>
+      <p>Sign in with the Supabase admin account to manage this portfolio.</p>
+      <label>Email<input id="auth-email" name="email" type="email" autocomplete="username" required></label>
+      <label>Password<input id="auth-password" name="password" type="password" autocomplete="current-password" required></label>
+      <p class="auth-error" id="auth-error" hidden></p>
+      <button class="button button-dark" type="submit">Sign in</button>
+    </form>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -863,7 +893,10 @@
       const DB_VERSION = 1;
       const STORE = "achievements";
       const PROFILE_KEY = "my-story-profile";
-      const DEFAULT_PROFILE_PHOTO = "assets/atai-okonkon-portrait.png";
+      const CLAP_COUNT_PREFIX = "my-story-clap-count-";
+      const CLAPPED_KEY = "my-story-clapped-achievements";
+      const LIGHT_PROFILE_PHOTO = "assets/Professional%20Studio%20Portrait%20with%20Braided%20Updo.png";
+      const DARK_PROFILE_PHOTO = "assets/Professional%20Portrait%20with%20Pearl%20Pendant.png";
       const ADMIN_MODE = new URLSearchParams(location.search).get("mode") === "admin";
       const categories = ["All", "Highlights", "Award", "Education", "Work", "Project", "Certificate", "Volunteer", "Personal", "Other"];
       const cards = document.getElementById("cards");
@@ -872,6 +905,9 @@
       const profileDialog = document.getElementById("profile-dialog");
       const achievementForm = document.getElementById("achievement-form");
       const profileForm = document.getElementById("profile-form");
+      const authDialog = document.getElementById("auth-dialog");
+      const authForm = document.getElementById("auth-form");
+      const authError = document.getElementById("auth-error");
       const imagePreviewDialog = document.getElementById("image-preview-dialog");
       const imagePreviewFull = document.getElementById("image-preview-full");
       const imagePreviewCaption = document.getElementById("image-preview-caption");
@@ -885,6 +921,61 @@
       let activeCategory = "All";
       let editingAchievementId = null;
       let toastTimer;
+      let clappedAchievementIds = new Set();
+      let activeProfileData = {};
+
+      async function ensureAdminAuth() {
+        if (!ADMIN_MODE) return true;
+        try {
+          await PortfolioSupabase.signOut();
+        } catch (error) {
+          console.error("Could not clear the saved admin session.", error);
+        }
+        authDialog.showModal();
+        return false;
+      }
+
+      function clapStorageKey(id) {
+        return CLAP_COUNT_PREFIX + id;
+      }
+
+      function readClapCount(id, fallback) {
+        try {
+          const saved = localStorage.getItem(clapStorageKey(id));
+          if (saved !== null) {
+            const parsed = Number(saved);
+            if (Number.isFinite(parsed) && parsed >= 0) return Math.floor(parsed);
+          }
+        } catch (error) {
+          console.error("Could not read the saved clap count.", error);
+        }
+        const fallbackCount = Math.max(0, Math.floor(Number(fallback) || 0));
+        try { localStorage.setItem(clapStorageKey(id), String(fallbackCount)); }
+        catch (error) { console.error("Could not initialize the saved clap count.", error); }
+        return fallbackCount;
+      }
+
+      function saveClapCount(id, count) {
+        localStorage.setItem(clapStorageKey(id), String(Math.max(0, Math.floor(Number(count) || 0))));
+      }
+
+      function readClappedAchievements() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(CLAPPED_KEY) || "[]");
+          if (!Array.isArray(saved) || saved.some(function (id) { return typeof id !== "string"; })) {
+            throw new Error("Saved clap choices are invalid.");
+          }
+          clappedAchievementIds = new Set(saved);
+        } catch (error) {
+          console.error("Could not read saved clap choices.", error);
+          clappedAchievementIds = new Set();
+        }
+      }
+
+      function saveClappedAchievements(ids) {
+        localStorage.setItem(CLAPPED_KEY, JSON.stringify(Array.from(ids)));
+        clappedAchievementIds = ids;
+      }
 
       function openDatabase() {
         return new Promise(function (resolve, reject) {
@@ -955,7 +1046,8 @@
       }
 
       function setProfile(profile) {
-        const name = !profile.name || profile.name === "Your Name" ? "Atai Okonkon" : profile.name;
+        activeProfileData = profile;
+        const name = !profile.name || profile.name === "Your Name" ? "Atai Okokon" : profile.name;
         const bio = profile.bio || "My story is still being written. This is a space to share what matters to you, what you're learning, and what you hope to do next.";
         document.getElementById("profile-name").textContent = name;
         document.getElementById("profile-headline").textContent = profile.headline || "Curious mind. Meaningful work.";
@@ -969,23 +1061,7 @@
         document.getElementById("profile-bio-about").textContent = bio;
         const initials = initialsForName(name);
         document.getElementById("avatar-initials").textContent = initials;
-        const photo = document.getElementById("profile-photo");
-        const avatar = photo.closest(".avatar");
-        const heroVisual = avatar.closest(".hero-visual");
-        const photoSource = profile.photo || (profile.photoRemoved ? "" : DEFAULT_PROFILE_PHOTO);
-        if (photoSource) {
-          photo.src = photoSource;
-          photo.alt = name + " portrait";
-          photo.hidden = false;
-          avatar.classList.add("has-photo");
-          heroVisual.classList.add("has-photo");
-        } else {
-          photo.removeAttribute("src");
-          photo.alt = "Profile portrait";
-          photo.hidden = true;
-          avatar.classList.remove("has-photo");
-          heroVisual.classList.remove("has-photo");
-        }
+        updateProfilePhoto(profile, name);
         const heroLocation = document.getElementById("hero-location");
         heroLocation.textContent = profile.location ? "⌖ " + profile.location : "";
         heroLocation.hidden = !profile.location;
@@ -1006,12 +1082,12 @@
           email.textContent = profile.email;
           storyMeta.appendChild(email);
           contactLink.href = "mailto:" + encodeURIComponent(profile.email);
-          contactLink.textContent = "Say hello ↗";
+          contactLink.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:7px"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>Say hello';
           contactCopy.textContent = "Have an idea, a question, or a kind word? I'd love to hear from you.";
         } else {
-          contactLink.href = "#story";
-          contactLink.textContent = ADMIN_MODE ? "Add contact email ↗" : "See my bio ↗";
-          contactCopy.textContent = ADMIN_MODE ? "Add your email in your bio to invite people to get in touch." : "Contact details haven't been added yet.";
+          contactLink.href = "mailto:aokokon@gmail.com";
+          contactLink.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:7px"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>Email Atai';
+          contactCopy.textContent = "Email aokokon@gmail.com for questions, collaborations, or a kind word.";
         }
         const skillsList = document.getElementById("skills-list");
         skillsList.replaceChildren();
@@ -1024,8 +1100,29 @@
         });
         document.getElementById("skills-empty").hidden = skillsList.childElementCount > 0;
         document.title = ADMIN_MODE
-          ? "Admin Panel — " + name
+          ? "Admin Panel | " + name
           : name + " | Achievement Portfolio";
+      }
+
+      function updateProfilePhoto(profile, name) {
+        const photo = document.getElementById("profile-photo");
+        const avatar = photo.closest(".avatar");
+        const heroVisual = avatar.closest(".hero-visual");
+        const isDark = document.documentElement.dataset.theme === "dark";
+        const photoSource = profile.photo || (profile.photoRemoved ? "" : (isDark ? DARK_PROFILE_PHOTO : LIGHT_PROFILE_PHOTO));
+        if (photoSource) {
+          photo.src = photoSource;
+          photo.alt = name + " portrait";
+          photo.hidden = false;
+          avatar.classList.add("has-photo");
+          heroVisual.classList.add("has-photo");
+        } else {
+          photo.removeAttribute("src");
+          photo.alt = "Profile portrait";
+          photo.hidden = true;
+          avatar.classList.remove("has-photo");
+          heroVisual.classList.remove("has-photo");
+        }
       }
 
       function initialsForName(name) {
@@ -1033,11 +1130,36 @@
       }
 
       function currentProfile() {
-        try {
-          const profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
-          return profile && typeof profile === "object" ? profile : {};
+        return activeProfileData && typeof activeProfileData === "object" ? activeProfileData : {};
+      }
+
+      async function migrateLocalDataToSupabase() {
+        if (!ADMIN_MODE || !db) return;
+        const localAchievements = await runStore("readonly", function (store) { return store.getAll(); });
+        const sharedAchievements = await PortfolioSupabase.loadAchievements();
+        if (sharedAchievements.length || !localAchievements.length) return;
+        for (const item of localAchievements) {
+          await PortfolioSupabase.saveAchievement(item, item.file instanceof Blob ? item.file : null);
         }
-        catch (error) { console.error("Could not read the saved bio.", error); return {}; }
+        let localProfile = {};
+        try { localProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}"); }
+        catch (error) { console.error("Could not read local profile for migration.", error); }
+        if (localProfile && typeof localProfile === "object" && Object.keys(localProfile).length) {
+          const photoFile = localProfile.photo && /^data:image\//i.test(localProfile.photo)
+            ? dataURLToBlob(localProfile.photo)
+            : null;
+          await PortfolioSupabase.saveProfile({
+            name: localProfile.name || "",
+            headline: localProfile.headline || "",
+            location: localProfile.location || "",
+            email: localProfile.email || "",
+            bio: localProfile.bio || "",
+            skills: localProfile.skills || [],
+            photoPath: "",
+            photoRemoved: false
+          }, photoFile);
+        }
+        showToast("Your local achievements were uploaded to Supabase.");
       }
 
       function renderFilters() {
@@ -1100,8 +1222,8 @@
         options = options || {};
         const card = document.createElement("article");
         card.className = "achievement";
-        const fileUrl = item.file instanceof Blob ? URL.createObjectURL(item.file) : "";
-        const imageAttachment = Boolean(fileUrl && isImageAttachment(item.file, item.fileName));
+        const fileUrl = item.file instanceof Blob ? URL.createObjectURL(item.file) : (item.fileUrl || "");
+        const imageAttachment = Boolean(fileUrl && (item.file ? isImageAttachment(item.file, item.fileName) : /\.(jpg|jpeg|png|gif|webp)$/i.test(item.fileName)));
         const youtubeVideoId = item.link ? getYouTubeVideoId(item.link) : "";
         if (fileUrl) cardObjectUrls.set(card, fileUrl);
         const top = document.createElement("div");
@@ -1231,6 +1353,88 @@
         bottom.appendChild(links);
         const actions = document.createElement("div");
         actions.className = "card-actions";
+        const hasClapped = clappedAchievementIds.has(item.id);
+        const clap = document.createElement("button");
+        clap.className = "clap-button";
+        clap.type = "button";
+        clap.dataset.id = item.id;
+        clap.setAttribute("aria-pressed", String(hasClapped));
+        clap.setAttribute("aria-label", (hasClapped ? "Remove your clap from " : "Clap for ") + item.title);
+        const clapIcon = document.createElement("i");
+        clapIcon.className = "fa-solid fa-hands-clapping clap-icon";
+        clapIcon.setAttribute("aria-hidden", "true");
+        const clapCount = document.createElement("span");
+        clapCount.className = "clap-count";
+        clapCount.textContent = String(readClapCount(item.id, item.clapCount));
+        clap.append(clapIcon, clapCount);
+        clap.addEventListener("click", function (event) {
+          event.stopPropagation();
+          const nextClaps = new Set(clappedAchievementIds);
+          const change = nextClaps.has(item.id) ? -1 : 1;
+          if (change > 0) nextClaps.add(item.id);
+          else nextClaps.delete(item.id);
+          const currentCount = readClapCount(item.id, item.clapCount);
+          const nextCount = Math.max(0, currentCount + change);
+          try {
+            saveClapCount(item.id, nextCount);
+            saveClappedAchievements(nextClaps);
+          } catch (error) {
+            try { saveClapCount(item.id, currentCount); }
+            catch (rollbackError) { console.error("Could not restore the previous clap count.", rollbackError); }
+            console.error("Could not save the clap count.", error);
+            showToast("Couldn't save your clap. Check your browser storage and try again.");
+            return;
+          }
+          clapCount.textContent = String(nextCount);
+          clap.setAttribute("aria-pressed", String(change > 0));
+          clap.setAttribute("aria-label", (change > 0 ? "Remove your clap from " : "Clap for ") + item.title);
+          if (change > 0) {
+            clap.classList.remove("pop");
+            void clapIcon.offsetWidth;
+            clap.classList.add("pop");
+            window.setTimeout(function () { clap.classList.remove("pop"); }, 220);
+          }
+          if (change > 0 && window.confetti) {
+            window.confetti({
+              particleCount: 24,
+              spread: 50,
+              scalar: .75,
+              origin: {
+                x: event.clientX / window.innerWidth,
+                y: event.clientY / window.innerHeight
+              }
+            });
+          }
+        });
+        actions.appendChild(clap);
+        if (ADMIN_MODE) {
+          const addClap = document.createElement("button");
+          addClap.className = "clap-admin-add";
+          addClap.type = "button";
+          addClap.textContent = "+";
+          addClap.setAttribute("aria-label", "Admin: add one clap to " + item.title);
+          addClap.title = "Add one admin clap";
+          addClap.addEventListener("click", async function () {
+            addClap.disabled = true;
+            try {
+              const current = readClapCount(item.id, item.clapCount);
+              saveClapCount(item.id, current + 1);
+            } catch (error) {
+              console.error("Could not add an admin clap.", error);
+              showToast("Couldn't add a clap. Please try again.");
+              addClap.disabled = false;
+              return;
+            }
+            try {
+              await loadAchievements();
+              showToast("Added one clap.");
+            } catch (error) {
+              console.error("The admin clap was saved, but the achievement cards could not be refreshed.", error);
+              showToast("The clap was added. Refresh the page to see the updated count.");
+            }
+          });
+          actions.appendChild(addClap);
+        }
         if (ADMIN_MODE && options.allowEdit !== false) {
           const edit = document.createElement("button");
           edit.className = "icon-button edit-button";
@@ -1250,7 +1454,7 @@
             if (!ADMIN_MODE) return;
             if (!window.confirm("Remove “" + item.title + "” from your achievements?")) return;
             try {
-              await runStore("readwrite", function (store) { return store.delete(item.id); });
+              await PortfolioSupabase.deleteAchievement(item.id, item.filePath);
               await loadAchievements();
               showToast("Achievement removed.");
             } catch (error) {
@@ -1288,7 +1492,7 @@
           container.appendChild(empty);
           return;
         }
-        highlights.forEach(function (item) { container.appendChild(createAchievementCard(item, { allowDelete: false, allowEdit: false })); });
+        highlights.forEach(function (item) { container.appendChild(createAchievementCard(item, { allowDelete: false, allowEdit: false, source: "featured" })); });
       }
 
       function renderTimeline() {
@@ -1359,18 +1563,18 @@
           cards.appendChild(empty);
           return;
         }
-        visible.forEach(function (item) { cards.appendChild(createAchievementCard(item)); });
+        visible.forEach(function (item) { cards.appendChild(createAchievementCard(item, { source: "all" })); });
       }
 
       function updateSummary() {
         document.getElementById("total-count").textContent = String(achievements.length);
         document.getElementById("category-count").textContent = String(new Set(achievements.map(function (item) { return item.category; })).size);
         document.getElementById("year-count").textContent = String(new Set(achievements.map(function (item) { return item.date ? item.date.slice(0, 4) : ""; }).filter(Boolean)).size);
-        document.getElementById("file-count").textContent = String(achievements.filter(function (item) { return item.file instanceof Blob; }).length);
+        document.getElementById("file-count").textContent = String(achievements.filter(function (item) { return item.fileUrl || item.file instanceof Blob; }).length);
       }
 
       async function loadAchievements() {
-        achievements = await runStore("readonly", function (store) { return store.getAll(); });
+        achievements = await PortfolioSupabase.loadAchievements();
         achievements.sort(function (a, b) { return (b.date || "").localeCompare(a.date || "") || b.createdAt - a.createdAt; });
         updateSummary();
         renderFeatured();
@@ -1452,6 +1656,7 @@
             fileName: typeof entry.fileName === "string" ? entry.fileName : "",
             file: entry.fileData ? dataURLToBlob(entry.fileData) : null,
             featured: Boolean(entry.featured),
+            clapCount: Math.max(0, Math.floor(Number(entry.clapCount) || 0)),
             createdAt: Number(entry.createdAt) || Date.now()
           };
           return item;
@@ -1495,13 +1700,14 @@
         document.getElementById("theme-icon").innerHTML = isDark
           ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>'
           : '<path d="M20.5 15.1A8.5 8.5 0 0 1 8.9 3.5 8.5 8.5 0 1 0 20.5 15Z"/>';
+        updateProfilePhoto(activeProfileData, document.getElementById("profile-name").textContent);
       }
 
       function openProfileEditor() {
         if (!ADMIN_MODE) return;
         const profile = currentProfile();
         profileForm.reset();
-        profileForm.elements.name.value = !profile.name || profile.name === "Your Name" ? "Atai Okonkon" : profile.name;
+        profileForm.elements.name.value = !profile.name || profile.name === "Your Name" ? "Atai Okokon" : profile.name;
         profileForm.elements.headline.value = profile.headline || "";
         profileForm.elements.location.value = profile.location || "";
         profileForm.elements.email.value = profile.email || "";
@@ -1533,6 +1739,23 @@
       document.getElementById("add-achievement").addEventListener("click", function () { openAchievementEditor(); });
       document.getElementById("quick-add").addEventListener("click", function () { openAchievementEditor(); });
       document.getElementById("edit-story").addEventListener("click", openProfileEditor);
+      authForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        authError.hidden = true;
+        try {
+          await PortfolioSupabase.signIn(authForm.elements.email.value.trim(), authForm.elements.password.value);
+          authDialog.close();
+          authForm.reset();
+          await loadAchievements();
+          setProfile(await PortfolioSupabase.loadProfile() || currentProfile());
+          showToast("Admin sign-in complete.");
+        } catch (error) {
+          console.error("Admin sign-in failed.", error);
+          authError.textContent = error.message || "Sign-in failed. Check your email and password.";
+          authError.hidden = false;
+        }
+      });
+
       document.getElementById("edit-profile").addEventListener("click", function () {
         openProfileEditor();
       });
@@ -1592,12 +1815,16 @@
           description: String(formData.get("description") || "").trim(),
           link: link,
           file: selectedFile || (existing ? existing.file : null),
+          filePath: existing ? existing.filePath : "",
           fileName: selectedFile ? selectedFile.name : (existing ? existing.fileName : ""),
           featured: achievementForm.elements.featured.checked,
+          clapCount: existing ? Math.max(0, Math.floor(Number(existing.clapCount) || 0)) : 0,
           createdAt: existing ? existing.createdAt : Date.now()
         };
         try {
-          await runStore("readwrite", function (store) { return store.put(item); });
+          const savedFile = await PortfolioSupabase.saveAchievement(item, selectedFile);
+          item.filePath = savedFile.filePath;
+          item.fileName = savedFile.fileName;
           editingAchievementId = null;
           achievementForm.reset();
           achievementDialog.close();
@@ -1605,7 +1832,7 @@
           showToast(wasEditing ? "Your achievement has been updated." : "Achievement added to your story.");
         } catch (error) {
           console.error("Could not save achievement.", error);
-          showToast("Couldn't save this achievement. Check your browser storage and try again.");
+          showToast("Couldn't save this achievement. Check your connection and try again.");
         }
       });
 
@@ -1625,12 +1852,6 @@
             showToast("Profile photos must be 2 MB or smaller.");
             return;
           }
-          try { photo = await readFileAsDataURL(selectedPhoto); }
-          catch (error) {
-            console.error("Could not read the profile photo.", error);
-            showToast("Couldn't read that photo. Please try another file.");
-            return;
-          }
         }
         const profile = {
           name: profileForm.elements.name.value.trim(),
@@ -1640,16 +1861,17 @@
           bio: profileForm.elements.bio.value.trim(),
           skills: profileForm.elements.skills.value.split(",").map(function (skill) { return skill.trim(); }).filter(Boolean).slice(0, 12),
           photo: photo,
+          photoPath: current.photoPath || "",
           photoRemoved: profileForm.elements.removePhoto.checked && !selectedPhoto
         };
         try {
-          localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-          setProfile(profile);
+          const savedProfile = await PortfolioSupabase.saveProfile(profile, selectedPhoto);
+          setProfile(savedProfile);
           profileDialog.close();
           showToast("Your bio has been updated.");
         } catch (error) {
           console.error("Could not save your bio.", error);
-          showToast("Couldn't save your bio. Check your browser storage and try again.");
+          showToast("Couldn't save your bio. Check your connection and try again.");
         }
       });
 
@@ -1711,7 +1933,12 @@
       }
 
       async function start() {
-        setProfile(currentProfile());
+        readClappedAchievements();
+        const authenticated = await ensureAdminAuth();
+        let profile = {};
+        try { profile = await PortfolioSupabase.loadProfile() || currentProfile(); }
+        catch (error) { console.error("Could not load the shared profile.", error); profile = currentProfile(); }
+        setProfile(profile);
         try { applyTheme(localStorage.getItem("my-story-theme") || "light"); }
         catch (error) {
           console.error("Could not read the saved color theme.", error);
@@ -1723,15 +1950,20 @@
           db = await openDatabase();
           await loadAchievements();
         } catch (error) {
-          console.error("Could not load your achievements.", error);
+          console.error("Could not load shared achievements.", error);
           cards.replaceChildren();
           const message = document.createElement("p");
           message.className = "empty";
-          message.textContent = "Your browser couldn't open local storage. Please use a current browser with site storage enabled.";
+          message.textContent = "Shared achievements couldn't be loaded. Check your connection and try again.";
           cards.appendChild(message);
           document.getElementById("add-achievement").disabled = true;
-          showToast("Storage is unavailable, so achievements can't be saved.");
+          showToast("Shared achievements couldn't be loaded.");
         }
+        if (ADMIN_MODE && authenticated) {
+          try { await migrateLocalDataToSupabase(); await loadAchievements(); }
+          catch (error) { console.error("Could not migrate local achievements.", error); showToast("Local achievements couldn't be uploaded. Please try again."); }
+        }
+        if (ADMIN_MODE && !authenticated) return;
       }
 
       start();
