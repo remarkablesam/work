@@ -684,7 +684,6 @@
           </div>
           <button class="button button-secondary admin-only" id="dashboard-edit-profile" type="button">Edit bio &amp; profile</button>
         </div>
-        <p class="admin-panel-note">Changes are saved to Supabase. Admin sign-in protects editing, and visitors see the shared portfolio updates.</p>
       </section>
       <section class="hero" id="home" aria-labelledby="profile-name">
         <div class="hero-copy">
@@ -796,12 +795,7 @@
     </main>
 
     <footer class="site-footer">
-      <span>Made for your story, at your pace.</span>
       <a class="icon-attribution" href="https://icons8.com/icon/oUXSjwME6jKh/person" target="_blank" rel="noopener noreferrer">Person icon by Icons8</a>
-      <span class="privacy">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
-        Your information is stored in Supabase.
-      </span>
       <div class="social-links" role="group" aria-label="Professional social links">
         <a class="social-placeholder" href="https://www.linkedin.com/in/atai-okokon" target="_blank" rel="noopener noreferrer" aria-label="Atai Okokon on LinkedIn" title="LinkedIn">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.2 8.2H1.7V22h3.5V8.2ZM3.45 2A2.05 2.05 0 1 0 3.45 6.1 2.05 2.05 0 0 0 3.45 2ZM22.3 14.1c0-4.2-2.25-6.15-5.25-6.15-2.42 0-3.5 1.33-4.1 2.26V8.2h-3.5V22h3.5v-6.83c0-1.8.34-3.55 2.58-3.55 2.2 0 2.23 2.06 2.23 3.66V22h3.5v-7.9h.04Z"/></svg>
@@ -1365,27 +1359,27 @@
         clapIcon.setAttribute("aria-hidden", "true");
         const clapCount = document.createElement("span");
         clapCount.className = "clap-count";
-        clapCount.textContent = String(readClapCount(item.id, item.clapCount));
+        clapCount.textContent = String(Math.max(0, Number(item.clapCount) || 0));
         clap.append(clapIcon, clapCount);
-        clap.addEventListener("click", function (event) {
+        clap.addEventListener("click", async function (event) {
           event.stopPropagation();
           const nextClaps = new Set(clappedAchievementIds);
           const change = nextClaps.has(item.id) ? -1 : 1;
           if (change > 0) nextClaps.add(item.id);
           else nextClaps.delete(item.id);
-          const currentCount = readClapCount(item.id, item.clapCount);
-          const nextCount = Math.max(0, currentCount + change);
           try {
-            saveClapCount(item.id, nextCount);
+            const sharedCount = await PortfolioSupabase.adjustClap(item.id, change);
             saveClappedAchievements(nextClaps);
+            document.querySelectorAll('.clap-button[data-id="' + item.id + '"]').forEach(function (button) {
+              const count = button.querySelector(".clap-count");
+              if (count) count.textContent = String(sharedCount);
+            });
+            clapCount.textContent = String(sharedCount);
           } catch (error) {
-            try { saveClapCount(item.id, currentCount); }
-            catch (rollbackError) { console.error("Could not restore the previous clap count.", rollbackError); }
-            console.error("Could not save the clap count.", error);
-            showToast("Couldn't save your clap. Check your browser storage and try again.");
+            console.error("Could not update the shared clap count.", error);
+            showToast("Couldn't save your clap. Check your connection and try again.");
             return;
           }
-          clapCount.textContent = String(nextCount);
           clap.setAttribute("aria-pressed", String(change > 0));
           clap.setAttribute("aria-label", (change > 0 ? "Remove your clap from " : "Clap for ") + item.title);
           if (change > 0) {
@@ -1417,8 +1411,7 @@
           addClap.addEventListener("click", async function () {
             addClap.disabled = true;
             try {
-              const current = readClapCount(item.id, item.clapCount);
-              saveClapCount(item.id, current + 1);
+              await PortfolioSupabase.adjustClap(item.id, 1);
             } catch (error) {
               console.error("Could not add an admin clap.", error);
               showToast("Couldn't add a clap. Please try again.");
